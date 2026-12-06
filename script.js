@@ -2,6 +2,7 @@
 (function () {
   const body = document.body;
   const btn = document.getElementById('theme-toggle');
+  if (!btn) return;
 
   function apply(mode) {
     if (mode === 'light') {
@@ -15,7 +16,7 @@
     }
   }
 
-  let saved = localStorage.getItem('theme');
+  const saved = localStorage.getItem('theme');
   apply(saved === 'light' ? 'light' : 'dark');
 
   btn.addEventListener('click', () => {
@@ -28,6 +29,8 @@
 // ========== TYPING ANIMATION ==========
 (function () {
   const title = document.getElementById('typing-title');
+  if (!title) return;
+
   const text = "I’m Shraddhesh Dalvi — Java Developer & Software Engineer";
   let index = 0;
 
@@ -35,7 +38,7 @@
     if (index < text.length) {
       title.textContent += text.charAt(index);
       index++;
-      setTimeout(type, 100);
+      setTimeout(type, 80);
     }
   }
 
@@ -45,15 +48,20 @@
 // ========== BUBBLES ANIMATION ==========
 (function () {
   const heroBubbles = document.getElementById('hero-bubbles');
+  if (!heroBubbles) return;
+
   for (let i = 0; i < 20; i++) {
     const bubble = document.createElement('div');
     bubble.className = 'bubble';
-    let size = Math.random() * 50 + 10;
-    bubble.style.width = size + 'px';
-    bubble.style.height = size + 'px';
-    bubble.style.top = Math.random() * 100 + '%';
-    bubble.style.left = Math.random() * 100 + '%';
-    bubble.style.animationDuration = 5 + Math.random() * 5 + 's';
+
+    const size = Math.random() * 50 + 10;
+
+    bubble.style.width = `${size}px`;
+    bubble.style.height = `${size}px`;
+    bubble.style.top = `${Math.random() * 100}%`;
+    bubble.style.left = `${Math.random() * 100}%`;
+    bubble.style.animationDuration = `${5 + Math.random() * 5}s`;
+
     heroBubbles.appendChild(bubble);
   }
 })();
@@ -61,126 +69,184 @@
 // ========== SLIDER WITH AUTO-PLAY ==========
 (function () {
   const slider = document.querySelector('.slider');
-  if (slider) {
-    const slides = slider.querySelector('.slides');
-    const images = slides.querySelectorAll('img');
-    const prevBtn = slider.querySelector('.prev');
-    const nextBtn = slider.querySelector('.next');
-    let index = 0;
-    let autoPlay = setInterval(() => showSlide(index + 1), 3000);
+  if (!slider) return;
 
-    function showSlide(i) {
-      if (i < 0) index = images.length - 1;
-      else if (i >= images.length) index = 0;
-      else index = i;
-      slides.style.transform = `translateX(-${index * 100}%)`;
+  const slides = slider.querySelector('.slides');
+  const images = slides ? slides.querySelectorAll('img') : [];
+  const prevBtn = slider.querySelector('.prev');
+  const nextBtn = slider.querySelector('.next');
+
+  if (!slides || images.length === 0 || !prevBtn || !nextBtn) return;
+
+  let index = 0;
+  let autoPlay = null;
+
+  function showSlide(nextIndex) {
+    if (nextIndex < 0) {
+      index = images.length - 1;
+    } else if (nextIndex >= images.length) {
+      index = 0;
+    } else {
+      index = nextIndex;
     }
 
-    prevBtn.addEventListener('click', () => {
-      clearInterval(autoPlay);
-      showSlide(index - 1);
-      autoPlay = setInterval(() => showSlide(index + 1), 3000);
-    });
-    nextBtn.addEventListener('click', () => {
-      clearInterval(autoPlay);
-      showSlide(index + 1);
-      autoPlay = setInterval(() => showSlide(index + 1), 3000);
-    });
+    slides.style.transform = `translateX(-${index * 100}%)`;
   }
+
+  function startAutoPlay() {
+    stopAutoPlay();
+    autoPlay = setInterval(() => showSlide(index + 1), 3000);
+  }
+
+  function stopAutoPlay() {
+    if (autoPlay) clearInterval(autoPlay);
+  }
+
+  prevBtn.addEventListener('click', () => {
+    stopAutoPlay();
+    showSlide(index - 1);
+    startAutoPlay();
+  });
+
+  nextBtn.addEventListener('click', () => {
+    stopAutoPlay();
+    showSlide(index + 1);
+    startAutoPlay();
+  });
+
+  startAutoPlay();
 })();
 
 // ========== SKILL BARS ANIMATION ==========
 (function () {
+  const bars = document.querySelectorAll('.skill-bar');
+  if (!bars.length) return;
+
   const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const progress = entry.target.querySelector('.progress');
-        const width = progress.getAttribute('data-width');
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+
+      const progress = entry.target.querySelector('.progress');
+      const width = progress?.getAttribute('data-width');
+
+      if (progress && width) {
         progress.style.setProperty('--width', width);
       }
-    });
-  });
 
-  document.querySelectorAll('.skill-bar').forEach(bar => observer.observe(bar));
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.3 });
+
+  bars.forEach((bar) => observer.observe(bar));
 })();
 
 // ========== COUNTERS ANIMATION ==========
 (function () {
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const target = +entry.target.getAttribute('data-target');
-        const element = entry.target;
-        let count = 0;
-        const increment = target / 100;
-        const timer = setInterval(() => {
-          count += increment;
-          if (count >= target) {
-            element.textContent = target;
-            clearInterval(timer);
-          } else {
-            element.textContent = Math.floor(count);
-          }
-        }, 20);
-        observer.unobserve(element);
-      }
-    });
-  });
+  const counters = document.querySelectorAll('[data-target]');
+  if (!counters.length) return;
 
-  document.querySelectorAll('[data-target]').forEach(el => observer.observe(el));
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+
+      const element = entry.target;
+      const target = Number(element.getAttribute('data-target')) || 0;
+      let count = 0;
+
+      const timer = setInterval(() => {
+        count += target / 100;
+
+        if (count >= target) {
+          element.textContent = target;
+          clearInterval(timer);
+        } else {
+          element.textContent = Math.floor(count);
+        }
+      }, 20);
+
+      observer.unobserve(element);
+    });
+  }, { threshold: 0.3 });
+
+  counters.forEach((el) => observer.observe(el));
 })();
 
 // ========== FADE-IN ANIMATIONS ==========
 (function () {
+  const fadeElements = document.querySelectorAll('.fade-in');
+  if (!fadeElements.length) return;
+
   const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
+    entries.forEach((entry) => {
       if (entry.isIntersecting) {
         entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
       }
     });
   }, { threshold: 0.1 });
 
-  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+  fadeElements.forEach((el) => observer.observe(el));
 })();
 
 // ========== BACK TO TOP BUTTON ==========
 (function () {
   const btn = document.getElementById('back-to-top');
-  window.addEventListener('scroll', () => {
-    if (window.scrollY > 300) {
-      btn.style.display = 'block';
-    } else {
-      btn.style.display = 'none';
-    }
-  });
+  if (!btn) return;
+
+  function toggleButton() {
+    btn.style.display = window.scrollY > 300 ? 'block' : 'none';
+  }
+
+  window.addEventListener('scroll', toggleButton, { passive: true });
+  toggleButton();
 
   btn.addEventListener('click', () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 })();
 
-// ========== CONTACT FORM HANDLING WITH EMAILJS ==========
+// ========== CONTACT FORM WITH EMAILJS ==========
 (function () {
-  emailjs.init('YOUR_PUBLIC_KEY'); // Replace with your EmailJS public key
-
   const form = document.getElementById('contact-form');
   const feedback = document.getElementById('form-feedback');
 
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
+  if (!form || !feedback || typeof emailjs === 'undefined') return;
+
+  emailjs.init({
+    publicKey: 'YOUR_PUBLIC_KEY'
+  });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
+
     feedback.textContent = 'Sending...';
     feedback.style.color = 'var(--accent)';
 
-    emailjs.sendForm('YOUR_SERVICE_ID', 'YOUR_TEMPLATE_ID', form) // Replace with your service and template IDs
-      .then(() => {
-        feedback.textContent = 'Message sent successfully!';
-        feedback.style.color = '#25d366';
-        form.reset();
-      })
-      .catch(() => {
-        feedback.textContent = 'Failed to send message. Please try again.';
-        feedback.style.color = '#ff0000';
-      });
+    try {
+      await emailjs.sendForm(
+        'YOUR_SERVICE_ID',
+        'YOUR_TEMPLATE_ID',
+        form
+      );
+
+      feedback.textContent = 'Message sent successfully!';
+      feedback.style.color = '#25d366';
+      form.reset();
+    } catch (error) {
+      console.error('EmailJS error:', error);
+      feedback.textContent = 'Failed to send message. Please email me directly.';
+      feedback.style.color = '#ff4d4f';
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
   });
 })();
 
